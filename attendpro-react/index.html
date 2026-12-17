@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AttendPro - Student Attendance System</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans">
+
+  <!-- Mobile Top Header -->
+  <div class="md:hidden flex items-center justify-between bg-[#10B981] text-white px-4 py-3 shadow">
+    <div class="text-xl font-bold"><i class="fas fa-user-check mr-2"></i>AttendPro</div>
+    <button id="menuBtn" class="text-2xl focus:outline-none">
+      <i class="fas fa-bars"></i>
+    </button>
+  </div>
+
+  <div class="flex min-h-screen">
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar fixed md:static inset-y-0 left-0 z-40 w-64 bg-white border-r border-gray-200 transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-in-out flex flex-col">
+      <div class="hidden md:flex items-center gap-2 px-6 py-5 border-b border-gray-100">
+        <div class="w-9 h-9 rounded-lg bg-[#10B981] text-white flex items-center justify-center font-bold">
+          <i class="fas fa-user-check"></i>
+        </div>
+        <span class="text-xl font-bold text-[#10B981]">AttendPro</span>
+      </div>
+
+      <nav class="flex-1 px-3 py-4 space-y-1">
+        <a href="#dashboard" class="nav-link active flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium">
+          <i class="fas fa-chart-pie w-5"></i> Dashboard
+        </a>
+        <a href="#students" class="nav-link flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium">
+          <i class="fas fa-user-graduate w-5"></i> Student Management
+        </a>
+        <a href="#classes" class="nav-link flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium">
+          <i class="fas fa-chalkboard w-5"></i> Class Management
+        </a>
+        <a href="#attendance" class="nav-link flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium">
+          <i class="fas fa-calendar-check w-5"></i> Daily Attendance
+        </a>
+        <a href="#reports" class="nav-link flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium">
+          <i class="fas fa-file-alt w-5"></i> Reports
+        </a>
+        <a href="#history" class="nav-link flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium">
+          <i class="fas fa-history w-5"></i> Student History
+        </a>
+        <a href="#analytics" class="nav-link flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium">
+          <i class="fas fa-chart-line w-5"></i> Analytics
+        </a>
+        <a href="#leaves" class="nav-link flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium">
+          <i class="fas fa-envelope-open-text w-5"></i> Leave Management
+        </a>
+      </nav>
+
+      <div class="p-4 border-t border-gray-100 text-xs text-gray-500">
+        Logged in as <strong class="text-gray-700">Admin</strong>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-4 md:p-8 overflow-x-hidden">
+      <!-- Top Bar -->
+      <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+        <div>
+          <h1 id="pageTitle" class="text-2xl font-bold text-gray-900">Dashboard Overview</h1>
+          <p class="text-sm text-gray-500">Track student attendance, reports, and leaves in real time.</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="px-3 py-1.5 rounded-full bg-[#D1FAE5] text-[#065F46] text-xs font-semibold">
+            <i class="fas fa-calendar-day mr-1"></i> <span id="todayDate"></span>
+          </span>
+        </div>
+      </header>
+
+      <!-- 1. DASHBOARD -->
+      <section id="dashboard" class="page-section space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="stat-card">
+            <p class="text-xs uppercase text-gray-500 font-semibold">Total Students</p>
+            <h2 id="statTotal" class="text-3xl font-bold text-gray-900 mt-1">0</h2>
+          </div>
+          <div class="stat-card border-l-4 border-[#10B981]">
+            <p class="text-xs uppercase text-gray-500 font-semibold">Present Today</p>
+            <h2 id="statPresent" class="text-3xl font-bold text-[#10B981] mt-1">0</h2>
+          </div>
+          <div class="stat-card border-l-4 border-red-500">
+            <p class="text-xs uppercase text-gray-500 font-semibold">Absent Today</p>
+            <h2 id="statAbsent" class="text-3xl font-bold text-red-500 mt-1">0</h2>
+          </div>
+          <div class="stat-card border-l-4 border-amber-500">
+            <p class="text-xs uppercase text-gray-500 font-semibold">Pending Leaves</p>
+            <h2 id="statLeaves" class="text-3xl font-bold text-amber-500 mt-1">0</h2>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+          <h3 class="font-semibold text-gray-800 mb-4">Weekly Attendance Trend</h3>
+          <div class="h-64">
+            <canvas id="dashboardChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. STUDENT MANAGEMENT -->
+      <section id="students" class="page-section hidden space-y-6">
+        <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+          <h3 class="font-semibold mb-4">Add New Student</h3>
+          <form id="studentForm" class="grid grid-cols-1 md:grid-cols-5 gap-3">
+            <input type="text" id="stuName" placeholder="Full Name" required class="input-field" />
+            <input type="text" id="stuRoll" placeholder="Roll No" required class="input-field" />
+            <select id="stuClass" class="input-field">
+              <option value="5-A">Class 5 - A</option>
+              <option value="5-B">Class 5 - B</option>
+              <option value="6-A">Class 6 - A</option>
+            </select>
+            <input type="text" id="stuParent" placeholder="Parent Phone" required class="input-field" />
+            <button type="submit" class="btn-primary"><i class="fas fa-plus mr-1"></i> Add Student</button>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 overflow-x-auto">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="font-semibold">Student Directory</h3>
+            <input type="text" id="studentSearch" placeholder="Search name or roll no..." class="input-field w-56" />
+          </div>
+          <table class="w-full text-sm text-left">
+            <thead class="bg-[#D1FAE5] text-[#065F46]">
+              <tr>
+                <th class="p-3 rounded-tl-lg">Roll</th>
+                <th class="p-3">Name</th>
+                <th class="p-3">Class</th>
+                <th class="p-3">Parent Phone</th>
+                <th class="p-3 rounded-tr-lg text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="studentTableBody" class="divide-y divide-gray-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. CLASS MANAGEMENT -->
+      <section id="classes" class="page-section hidden">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="classCards"></div>
+      </section>
+
+      <!-- 4. DAILY ATTENDANCE -->
+      <section id="attendance" class="page-section hidden space-y-6">
+        <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div class="flex items-center gap-3">
+              <label class="text-sm font-medium">Date:</label>
+              <input type="date" id="attDate" class="input-field" />
+            </div>
+            <button id="saveAttendanceBtn" class="btn-primary">
+              <i class="fas fa-save mr-1"></i> Save Attendance
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-[#D1FAE5] text-[#065F46]">
+                <tr>
+                  <th class="p-3">Roll</th>
+                  <th class="p-3">Student Name</th>
+                  <th class="p-3">Class</th>
+                  <th class="p-3">Status</th>
+                </tr>
+              </thead>
+              <tbody id="attendanceTableBody" class="divide-y divide-gray-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. REPORTS -->
+      <section id="reports" class="page-section hidden space-y-4">
+        <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+          <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+            <h3 class="font-semibold">Attendance Report</h3>
+            <button id="exportCsvBtn" class="btn-primary">
+              <i class="fas fa-download mr-1"></i> Export CSV
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-[#D1FAE5] text-[#065F46]">
+                <tr>
+                  <th class="p-3">Date</th>
+                  <th class="p-3">Student</th>
+                  <th class="p-3">Class</th>
+                  <th class="p-3">Status</th>
+                </tr>
+              </thead>
+              <tbody id="reportTableBody" class="divide-y divide-gray-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. STUDENT HISTORY -->
+      <section id="history" class="page-section hidden">
+        <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+          <h3 class="font-semibold mb-4">Individual Attendance History</h3>
+          <div id="historyList" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- 7. ANALYTICS -->
+      <section id="analytics" class="page-section hidden">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+            <h3 class="font-semibold mb-4">Status Breakdown</h3>
+            <div class="h-64"><canvas id="statusPieChart"></canvas></div>
+          </div>
+          <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+            <h3 class="font-semibold mb-4">Insights</h3>
+            <ul class="space-y-3 text-sm text-gray-600">
+              <li class="p-3 bg-[#D1FAE5] rounded-lg text-[#065F46]"><i class="fas fa-check-circle mr-2"></i>Attendance above 85% meets institutional target.</li>
+              <li class="p-3 bg-amber-50 rounded-lg text-amber-800"><i class="fas fa-exclamation-triangle mr-2"></i>Use Leave Management to track excused absences.</li>
+              <li class="p-3 bg-gray-100 rounded-lg"><i class="fas fa-bell mr-2"></i>Parent alerts are simulated via browser confirmation.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. LEAVE MANAGEMENT -->
+      <section id="leaves" class="page-section hidden space-y-6">
+        <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+          <h3 class="font-semibold mb-4">Apply for Leave</h3>
+          <form id="leaveForm" class="grid grid-cols-1 md:grid-cols-4 gap-3">
+            <input type="text" id="leaveStudent" placeholder="Student Name" required class="input-field" />
+            <input type="date" id="leaveDate" required class="input-field" />
+            <input type="text" id="leaveReason" placeholder="Reason" required class="input-field" />
+            <button type="submit" class="btn-primary">Submit Request</button>
+          </form>
+        </div>
+        <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 overflow-x-auto">
+          <h3 class="font-semibold mb-4">Leave Requests</h3>
+          <table class="w-full text-sm text-left">
+            <thead class="bg-[#D1FAE5] text-[#065F46]">
+              <tr>
+                <th class="p-3">Student</th>
+                <th class="p-3">Date</th>
+                <th class="p-3">Reason</th>
+                <th class="p-3">Status</th>
+                <th class="p-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="leaveTableBody" class="divide-y divide-gray-100"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
